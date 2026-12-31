@@ -184,7 +184,7 @@ Obsidian 自带文件列表适合查看完整目录树，但在层级较深的�
 - 文件夹笔记始终位于当前目录最前面，不参与普通分组；即使其他分组置顶，也不会排到它前面。书签图标随文件夹图标开关显示或隐藏。
 - 文件夹可显示其文件夹笔记的属性，文件也可显示自身属性与日期；可单独控制是否展示属性名。
 - 文件夹右键菜单可创建与目录同名的 Markdown 文件夹笔记；已有笔记时提示，避免重复创建。
-- 悬停文件预览笔记内容，悬停目录可预览其文件夹笔记；支持总开关、目录预览开关、350ms–2s 延迟，以及预览背景不透明度。
+- 悬停文件预览笔记内容，悬停目录可预览其文件夹笔记。PDF 和 EPUB 文件跳过悬停预览，仍可点击打开。支持总开关、目录预览开关、350ms–2s 延迟，以及预览背景不透明度。
 
 ### 属性分组与归档
 
@@ -404,7 +404,7 @@ Folder Column Navigator adds a Finder-style multi-column navigator to Obsidian. 
 - Folder notes stay first, even before pinned groups, and can be created from a folder's context menu. Folders can display their note's properties.
 - Independently enable property-based display names for top-level folders, tree folders and files. Use the first alias by default or another property; a custom shortcut label takes precedence. Actual file names do not change.
 - Show property values, optional property names, and creation/modification dates below names. Wrap long names with a configurable line limit.
-- Hover over files to preview content, or folders to preview their folder notes. Configure preview enablement, folder-note previews, delay (350ms–2s) and background opacity.
+- Hover over files to preview content, or folders to preview their folder notes. PDF and EPUB files skip hover previews and still open on click. Configure preview enablement, folder-note previews, delay (350ms–2s) and background opacity.
 
 ### Property groups and archives
 

@@ -4280,7 +4280,8 @@ class FolderColumnNavigatorView extends ItemView {
     }
 
     private bindHoverPreview(row: HTMLElement, file: TFile | null): void {
-        if (!this.plugin.settings.enableHoverPreview || !file) {
+        // Skip both the native popover and the Markdown fallback for large binary documents.
+        if (!this.plugin.settings.enableHoverPreview || !file || ["pdf", "epub"].includes(file.extension.toLowerCase())) {
             return;
         }
         row.addEventListener("mouseenter", event => this.scheduleHoverPreview(row, file, event as MouseEvent));

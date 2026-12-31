@@ -2,13 +2,15 @@
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const assert = require("node:assert/strict"), ts = require("typescript");
 const source = ts.createSourceFile("main.ts", fs.readFileSync(path.join(__dirname, "../main.ts"), "utf8"), ts.ScriptTarget.Latest, true);
-let method;
+const methods = [];
 function visit(node) {
-    if (ts.isMethodDeclaration(node) && node.name.getText(source) === "enableDirectoryContextMenu") method = node.getText(source);
+    if (ts.isMethodDeclaration(node) && ["enableDirectoryContextMenu", "bindHoverPreview"].includes(node.name.getText(source))) {
+        methods.push(node.getText(source));
+    }
     ts.forEachChild(node, visit);
 }
 visit(source);
-assert.ok(method);
+assert.equal(methods.length, 2);
 class Element {
     constructor(excluded = false) { this.excluded = excluded; }
     instanceOf(type) { return this instanceof type; }
@@ -19,7 +21,7 @@ class Element {
     addEventListener(name, handler) { assert.equal(name, "contextmenu"); this.handler = handler; }
     focus(options) { assert.equal(options.preventScroll, true); this.focused = true; }
 }
-const View = vm.runInNewContext(ts.transpileModule(`class View { ${method} }; View`, {
+const View = vm.runInNewContext(ts.transpileModule(`class View { ${methods.join("\n")} }; View`, {
     compilerOptions: { target: ts.ScriptTarget.ES2020 }
 }).outputText, { Element });
 const view = new View();
@@ -70,3 +72,19 @@ assert.ok(text.includes("this.enableDirectoryContextMenu(this.topRootFolderPane,
 assert.ok(text.includes("this.enableDirectoryContextMenu(navigationPane, this.plugin.app.vault.getRoot())"));
 assert.ok(text.includes("this.enableDirectoryContextMenu(column, folder, columnIndex)"));
 console.log("PASS: top/side root navigation and all-depth columns cover headers, padding and empty states; child/group/control menus remain intact without scrolling.");
+
+// A file row must skip both native hover-link and the Markdown fallback for PDF and EPUB.
+const previews = [];
+view.plugin = { settings: { enableHoverPreview: true } };
+view.scheduleHoverPreview = (_row, file) => previews.push(file.path);
+function hover(filePath) {
+    const handlers = {};
+    const row = { addEventListener(name, handler) { handlers[name] = handler; } };
+    view.bindHoverPreview(row, filePath ? { path: filePath, extension: filePath.split(".").pop() } : null);
+    handlers.mouseenter?.({});
+}
+for (const file of ["A.pdf", "B.PDF", "C.epub", "D.ePub", "Notes/A.pdf.md", "Notes/Notes.md", null]) hover(file);
+view.plugin.settings.enableHoverPreview = false;
+hover("Disabled.md");
+assert.deepEqual(previews, ["Notes/A.pdf.md", "Notes/Notes.md"]);
+console.log("PASS: PDF and EPUB rows skip hover previews, while notes still respect the preview setting.");
